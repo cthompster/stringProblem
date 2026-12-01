@@ -56,11 +56,24 @@ public class TestResultPrinter implements TestExecutionListener {
 
     @Override
     public void executionSkipped(TestIdentifier identifier, String reason) {
-        if (enabled && identifier.isTest()) {
+        if (!enabled) {
+            return;
+        }
+        if (isTestClass(identifier)) {
+            report.add("");
+            report.add(identifier.getDisplayName());
+            report.add("  ⏭ every test skipped: " + reason);
+        } else {
             lines.add("  ⏭ " + name(identifier) + " (skipped: " + reason + ")");
         }
     }
 
+    /**
+     * Records a finished test. A container, such as a parameterized test method or a test class,
+     * is recorded only when it failed or was aborted on its own: then the tests in it may never
+     * have run, so without this line the failure wouldn't show in the list at all. That happens
+     * when a {@code @MethodSource} throws, or a {@code @BeforeAll} method fails.
+     */
     @Override
     public void executionFinished(TestIdentifier identifier, TestExecutionResult result) {
         if (!enabled) {
@@ -71,16 +84,28 @@ public class TestResultPrinter implements TestExecutionListener {
             report.add(identifier.getDisplayName());
             report.addAll(lines);
             lines.clear();
-            return;
+            String problem = problem(result, "class setup or cleanup (@BeforeAll, @AfterAll)");
+            if (problem != null) {
+                report.add(problem);
+            }
+        } else if (identifier.isTest()) {
+            String problem = problem(result, name(identifier));
+            lines.add(problem != null ? problem : "  ✅ " + name(identifier));
+        } else {
+            String problem = problem(result, name(identifier));
+            if (problem != null) {
+                lines.add(problem);
+            }
         }
-        if (!identifier.isTest()) {
-            return;
-        }
-        switch (result.getStatus()) {
-            case SUCCESSFUL -> lines.add("  ✅ " + name(identifier));
-            case ABORTED -> lines.add("  ⏭ " + name(identifier) + " (aborted)");
-            case FAILED -> lines.add("  ❌ " + name(identifier) + failure(result));
-        }
+    }
+
+    /** A ❌ or ⏭ line for a failed or aborted result, or {@code null} when it succeeded. */
+    private static String problem(TestExecutionResult result, String what) {
+        return switch (result.getStatus()) {
+            case SUCCESSFUL -> null;
+            case ABORTED -> "  ⏭ " + what + " (aborted)";
+            case FAILED -> "  ❌ " + what + failure(result);
+        };
     }
 
     private static boolean isTestClass(TestIdentifier identifier) {
@@ -102,11 +127,19 @@ public class TestResultPrinter implements TestExecutionListener {
                 : identifier.getDisplayName();
     }
 
-    /** The first line of the failure's message, after a dash. */
+    /**
+     * The first line of the failure's message after a dash, or the exception's class name when
+     * it has no message, such as a plain {@code NullPointerException}.
+     */
     private static String failure(TestExecutionResult result) {
         return result.getThrowable()
-                .map(Throwable::getMessage)
-                .map(message -> " — " + message.lines().findFirst().orElse(""))
+                .map(thrown -> {
+                    String message = thrown.getMessage();
+                    return message == null || message.isBlank()
+                            ? thrown.getClass().getSimpleName()
+                            : message.lines().findFirst().orElse("");
+                })
+                .map(text -> " — " + text)
                 .orElse("");
     }
 }
