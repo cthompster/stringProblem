@@ -32,3 +32,9 @@ jobs:
 
       - name: Run tests
         run: ./mvnw -B test
+
+      # Shows a table of the results, and every test by name, on the run's summary page.
+      # Runs even when tests fail, which is when the table is most useful.
+      - name: Summarize test results
+        if: always()
+        run: python3 .github/scripts/test_summary.py target/surefire-reports >> "$GITHUB_STEP_SUMMARY"
