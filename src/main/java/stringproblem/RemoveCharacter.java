@@ -134,8 +134,21 @@ public final class RemoveCharacter {
         boolean surrogateHalf = codePoint >= Character.MIN_SURROGATE
                 && codePoint <= Character.MAX_SURROGATE;
         if (!Character.isValidCodePoint(codePoint) || surrogateHalf) {
-            throw new IllegalArgumentException(BAD_CODE_POINT_MESSAGE + codePoint);
+            throw new IllegalArgumentException(BAD_CODE_POINT_MESSAGE + describe(codePoint));
         }
+    }
+
+    /**
+     * Writes a code point the way Unicode does, {@code U+D83D}; a value above the Unicode range
+     * in hex, {@code 0x110000}; and a negative value as a plain number, {@code -1}.
+     */
+    private static String describe(int codePoint) {
+        if (codePoint < 0) {
+            return String.valueOf(codePoint);
+        }
+        return codePoint > Character.MAX_CODE_POINT
+                ? String.format("0x%X", codePoint)
+                : String.format("U+%04X", codePoint);
     }
 
     /** Small demo that prints every solution for two messages. */

@@ -73,9 +73,12 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.6.1</version>
                 <configuration>
-                    <!-- JMH's generated classes end in "Test" but aren't tests -->
+                    <!-- JMH's generated classes end in "Test" but aren't tests. Setting
+                         excludes replaces surefire's default, so that is listed again: nested
+                         classes (Outer$Inner) aren't run as test classes on their own. -->
                     <excludes>
                         <exclude>**/jmh_generated/**</exclude>
+                        <exclude>**/*$*</exclude>
                     </excludes>
                 </configuration>
             </plugin>

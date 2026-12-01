@@ -72,19 +72,19 @@ abstract class RemoveCodePointTestCases {
 
     static Stream<Arguments> notWholeCharacters() {
         return Stream.of(
-                Arguments.of(TestNames.codePoint(0xD83D)),     // first half of 😀
-                Arguments.of(TestNames.codePoint(0xDE00)),     // second half of 😀
-                Arguments.of(TestNames.codePoint(-1)),         // below the Unicode range
-                Arguments.of(TestNames.codePoint(0x110000)));  // above the Unicode range
+                Arguments.of(TestNames.codePoint(0xD83D), "U+D83D"),       // first half of 😀
+                Arguments.of(TestNames.codePoint(0xDE00), "U+DE00"),       // second half of 😀
+                Arguments.of(TestNames.codePoint(-1), "-1"),               // below the range
+                Arguments.of(TestNames.codePoint(0x110000), "0x110000"));  // above the range
     }
 
     @ParameterizedTest(name = "rejects {0}")
     @MethodSource("notWholeCharacters")
     @DisplayName("rejects a value that isn't a whole Unicode character")
-    void rejectsNotWholeCharacter(int codePoint) {
+    void rejectsNotWholeCharacter(int codePoint, String shownInMessage) {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> remove("a" + GRIN + "b", codePoint));
-        assertEquals(RemoveCharacter.BAD_CODE_POINT_MESSAGE + codePoint, e.getMessage());
+        assertEquals(RemoveCharacter.BAD_CODE_POINT_MESSAGE + shownInMessage, e.getMessage());
     }
 
     @Test
