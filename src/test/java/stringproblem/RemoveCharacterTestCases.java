@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -24,20 +25,20 @@ abstract class RemoveCharacterTestCases {
 
     static Stream<Arguments> removesEveryInstance() {
         return Stream.of(
-                Arguments.of("my secret message", 'm', "y secret essage"),
-                Arguments.of("banana", 'a', "bnn"),
-                Arguments.of("apple", 'a', "pple"),                   // first character
-                Arguments.of("hello", 'o', "hell"),                   // last character
-                Arguments.of("bookkeeper", 'e', "bookkpr"),           // consecutive repeats
-                Arguments.of("aaaa", 'a', ""),                        // only that character
-                Arguments.of("x", 'x', ""),                           // single character
-                Arguments.of("my secret message", ' ', "mysecretmessage"), // spaces
-                Arguments.of("a\tb\tc", '\t', "abc"),                 // tabs
-                Arguments.of("line1\nline2\n", '\n', "line1line2"),   // newlines
-                Arguments.of("a\r\nb\r\n", '\n', "a\rb\r"),           // Windows line ends: only \n goes
-                Arguments.of("a.b.c", '.', "abc"),                    // regex metacharacter
-                Arguments.of("price: $5 $10", '$', "price: 5 10"),
-                Arguments.of("café", 'é', "caf"));                    // non-ASCII
+                testCase("my secret message", 'm', "y secret essage"),
+                testCase("banana", 'a', "bnn"),
+                testCase("apple", 'a', "pple"),                   // first character
+                testCase("hello", 'o', "hell"),                   // last character
+                testCase("bookkeeper", 'e', "bookkpr"),           // consecutive repeats
+                testCase("aaaa", 'a', ""),                        // only that character
+                testCase("x", 'x', ""),                           // single character
+                testCase("my secret message", ' ', "mysecretmessage"), // spaces
+                testCase("a\tb\tc", '\t', "abc"),                 // tabs
+                testCase("line1\nline2\n", '\n', "line1line2"),   // newlines
+                testCase("a\r\nb\r\n", '\n', "a\rb\r"),           // Windows line ends: only \n goes
+                testCase("a.b.c", '.', "abc"),                    // regex metacharacter
+                testCase("price: $5 $10", '$', "price: 5 10"),
+                testCase("café", 'é', "caf"));                    // non-ASCII
     }
 
     @ParameterizedTest(name = "remove(\"{0}\", ''{1}'') = \"{2}\"")
@@ -51,11 +52,11 @@ abstract class RemoveCharacterTestCases {
 
     static Stream<Arguments> leavesStringUnchanged() {
         return Stream.of(
-                Arguments.of("hello", 'z'),        // character not present
-                Arguments.of("Hello", 'h'),        // case-sensitive: 'h' is not 'H'
-                Arguments.of("HELLO", 'l'),
-                Arguments.of("", 'a'),             // empty string
-                Arguments.of("   ", 'x'));         // whitespace only
+                testCase("hello", 'z'),        // character not present
+                testCase("Hello", 'h'),        // case-sensitive: 'h' is not 'H'
+                testCase("HELLO", 'l'),
+                testCase("", 'a'),             // empty string
+                testCase("   ", 'x'));         // whitespace only
     }
 
     @ParameterizedTest(name = "remove(\"{0}\", ''{1}'') is unchanged")
@@ -70,5 +71,40 @@ abstract class RemoveCharacterTestCases {
     void rejectsNull() {
         NullPointerException e = assertThrows(NullPointerException.class, () -> remove(null, 'a'));
         assertEquals("input must not be null", e.getMessage());
+    }
+
+    // ---------- Helpers: readable test names ----------
+
+    /**
+     * One case for {@link #removesEveryInstance}. Any argument holding a tab or line break is
+     * wrapped in a {@link Named}, so the test name shows {@code \t}, {@code \n} and {@code \r}
+     * instead of the raw characters; the test method still receives the real values.
+     */
+    private static Arguments testCase(String input, char toRemove, String expected) {
+        return Arguments.of(printable(input), printable(toRemove), printable(expected));
+    }
+
+    /** One case for {@link #leavesStringUnchanged}, named the same way. */
+    private static Arguments testCase(String input, char toRemove) {
+        return Arguments.of(printable(input), printable(toRemove));
+    }
+
+    /**
+     * Returns {@code value} itself, or a {@link Named} with its escaped form when it holds a tab
+     * or line break. Other values stay plain because {@link Named} rejects blank names such as
+     * {@code ""} or {@code "   "}.
+     */
+    private static Object printable(String value) {
+        String escaped = escape(value);
+        return escaped.equals(value) ? value : Named.of(escaped, value);
+    }
+
+    private static Object printable(char value) {
+        String escaped = escape(String.valueOf(value));
+        return escaped.equals(String.valueOf(value)) ? value : Named.of(escaped, value);
+    }
+
+    private static String escape(String value) {
+        return value.replace("\t", "\\t").replace("\n", "\\n").replace("\r", "\\r");
     }
 }
