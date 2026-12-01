@@ -1,0 +1,13 @@
+# Opens pull requests when JUnit, the Maven plugins or the GitHub actions have new versions.
+# The Tests workflow runs on each of those pull requests.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

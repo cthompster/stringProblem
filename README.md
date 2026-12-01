@@ -23,6 +23,8 @@ A Java 17 Maven project tested with JUnit 5.
 | `src/test/java/stringproblem/RemoveByIterationTest.java` | Runs every case against solution 1 |
 | `src/test/java/stringproblem/RemoveWithReplaceTest.java` | Runs every case against solution 2 |
 | `.github/workflows/test.yml` | Runs the tests on GitHub |
+| `.github/dependabot.yml` | Opens pull requests for new versions of JUnit, the Maven plugins and the GitHub actions |
+| `mvnw`, `mvnw.cmd`, `.mvn/wrapper/` | Maven Wrapper: downloads and runs Maven 3.10.0, checked against its SHA-256 |
 
 Both methods are case-sensitive, never change the input string, and throw `NullPointerException` for a
 `null` string. When there is nothing to remove, `removeWithReplace` may return the same `String` object it
@@ -37,13 +39,16 @@ whitespace-only string (all returned unchanged), and a `null` string (rejected).
 
 ### Running the tests
 
-Requires JDK 17+ and Maven. From the project folder:
+Requires JDK 17+. Maven isn't needed: the Maven Wrapper downloads the right version on first use.
+From the project folder:
 
 ```
-mvn test
+./mvnw test
 ```
 
-Expected: `Tests run: 44, Failures: 0, Errors: 0, Skipped: 0` (22 per solution).
+On Windows, use `mvnw.cmd test`. If you have Maven installed, `mvn test` works too.
+
+Expected: every test passes (`Failures: 0, Errors: 0`), the same number for each solution.
 
 The tests also run on GitHub for every pull request and every push to `master`
 (`.github/workflows/test.yml`).
@@ -53,7 +58,7 @@ The tests also run on GitHub for every pull request and every push to `master`
 `main` in `RemoveCharacter` prints both solutions for one message. Run it from IntelliJ, or:
 
 ```
-mvn -q compile
+./mvnw -q compile
 java -cp target/classes stringproblem.RemoveCharacter
 ```
 

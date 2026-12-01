@@ -81,7 +81,7 @@ abstract class RemoveCharacterTestCases {
     void emojiHalfStaysBehind() {
         String grinningFace = "\uD83D\uDE00";   // 😀, stored as a surrogate pair
         String result = remove("a" + grinningFace + "b", '\uD83D');
-        assertEquals("a\uDE00b", result);           // the low surrogate is left on its own
+        assertEquals("a\uDE00b", result);       // the low surrogate is left on its own
     }
 
     // ---------- Helpers: readable test names ----------
