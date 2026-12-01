@@ -22,13 +22,16 @@ A Java 17 Maven project tested with JUnit 5.
 | `src/test/java/stringproblem/RemoveCharacterTestCases.java` | The shared positive and negative cases, as parameterized tests |
 | `src/test/java/stringproblem/RemoveByIterationTest.java` | Runs every case against solution 1 |
 | `src/test/java/stringproblem/RemoveWithReplaceTest.java` | Runs every case against solution 2 |
+| `.github/workflows/test.yml` | Runs the tests on GitHub |
 
-Both methods are case-sensitive, return a new string, and throw `NullPointerException` for a `null` string.
-They work on single `char`s, so they can't remove an emoji or another character that Java stores as two `char`s.
+Both methods are case-sensitive, never change the input string, and throw `NullPointerException` for a
+`null` string. When there is nothing to remove, `removeWithReplace` may return the same `String` object it
+was given. They work on single `char`s, so they can't remove an emoji or another character that Java
+stores as two `char`s; a test checks that removing one half leaves the other half behind.
 
 **Positive cases:** every instance is removed, including the first or last character, consecutive repeats,
 a string made only of that character, spaces, tabs and newlines (removing `\n` from `\r\n` line ends
-leaves the `\r`), regex characters such as `.` and `$`, and non-ASCII characters.<br>
+leaves the `\r`), regex characters such as `.` and `$`, backslashes, and non-ASCII characters.<br>
 **Negative cases:** the character isn't present, a different case (`'h'` vs `"Hello"`), an empty or
 whitespace-only string (all returned unchanged), and a `null` string (rejected).
 
@@ -40,5 +43,17 @@ Requires JDK 17+ and Maven. From the project folder:
 mvn test
 ```
 
-Expected: `Tests run: 40, Failures: 0, Errors: 0, Skipped: 0` (20 per solution).
+Expected: `Tests run: 44, Failures: 0, Errors: 0, Skipped: 0` (22 per solution).
+
+The tests also run on GitHub for every pull request and every push to `master`
+(`.github/workflows/test.yml`).
+
+### Running the demo
+
+`main` in `RemoveCharacter` prints both solutions for one message. Run it from IntelliJ, or:
+
+```
+mvn -q compile
+java -cp target/classes stringproblem.RemoveCharacter
+```
 

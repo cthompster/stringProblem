@@ -38,6 +38,7 @@ abstract class RemoveCharacterTestCases {
                 testCase("a\r\nb\r\n", '\n', "a\rb\r"),           // Windows line ends: only \n goes
                 testCase("a.b.c", '.', "abc"),                    // regex metacharacter
                 testCase("price: $5 $10", '$', "price: 5 10"),
+                testCase("C:\\temp\\new", '\\', "C:tempnew"),         // backslashes
                 testCase("café", 'é', "caf"));                    // non-ASCII
     }
 
@@ -70,15 +71,26 @@ abstract class RemoveCharacterTestCases {
     @DisplayName("rejects a null string")
     void rejectsNull() {
         NullPointerException e = assertThrows(NullPointerException.class, () -> remove(null, 'a'));
-        assertEquals("input must not be null", e.getMessage());
+        assertEquals(RemoveCharacter.NULL_INPUT_MESSAGE, e.getMessage());
+    }
+
+    // ---------- Known limit: an emoji is two chars, so it can't be removed with one ----------
+
+    @Test
+    @DisplayName("removing half of an emoji leaves the other half behind")
+    void emojiHalfStaysBehind() {
+        String grinningFace = "😀";        // 😀, stored as a surrogate pair
+        String result = remove("a" + grinningFace + "b", '\uD83D');
+        assertEquals("a\uDE00b", result);           // the low surrogate is left on its own
     }
 
     // ---------- Helpers: readable test names ----------
 
     /**
-     * One case for {@link #removesEveryInstance}. Any argument holding a tab or line break is
-     * wrapped in a {@link Named}, so the test name shows {@code \t}, {@code \n} and {@code \r}
-     * instead of the raw characters; the test method still receives the real values.
+     * One case for {@link #removesEveryInstance}. Any argument holding a backslash, tab or line
+     * break is wrapped in a {@link Named}, so the test name shows {@code \\}, {@code \t},
+     * {@code \n} and {@code \r} instead of the raw characters; the test method still receives
+     * the real values.
      */
     private static Arguments testCase(String input, char toRemove, String expected) {
         return Arguments.of(printable(input), printable(toRemove), printable(expected));
@@ -90,9 +102,9 @@ abstract class RemoveCharacterTestCases {
     }
 
     /**
-     * Returns {@code value} itself, or a {@link Named} with its escaped form when it holds a tab
-     * or line break. Other values stay plain because {@link Named} rejects blank names such as
-     * {@code ""} or {@code "   "}.
+     * Returns {@code value} itself, or a {@link Named} with its escaped form when it holds a
+     * backslash, tab or line break. Other values stay plain because {@link Named} rejects blank
+     * names such as {@code ""} or {@code "   "}.
      */
     private static Object printable(String value) {
         String escaped = escape(value);
@@ -104,7 +116,11 @@ abstract class RemoveCharacterTestCases {
         return escaped.equals(String.valueOf(value)) ? value : Named.of(escaped, value);
     }
 
+    /** Escapes the backslash first, so a literal {@code \t} in the text can't look like a tab. */
     private static String escape(String value) {
-        return value.replace("\t", "\\t").replace("\n", "\\n").replace("\r", "\\r");
+        return value.replace("\\", "\\\\")
+                .replace("\t", "\\t")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r");
     }
 }
