@@ -38,7 +38,7 @@ abstract class RemoveCharacterTestCases {
                 testCase("a\r\nb\r\n", '\n', "a\rb\r"),           // Windows line ends: only \n goes
                 testCase("a.b.c", '.', "abc"),                    // regex metacharacter
                 testCase("price: $5 $10", '$', "price: 5 10"),
-                testCase("C:\\temp\\new", '\\', "C:tempnew"),         // backslashes
+                testCase("C:\\temp\\new", '\\', "C:tempnew"),     // backslashes
                 testCase("café", 'é', "caf"));                    // non-ASCII
     }
 
@@ -79,7 +79,7 @@ abstract class RemoveCharacterTestCases {
     @Test
     @DisplayName("removing half of an emoji leaves the other half behind")
     void emojiHalfStaysBehind() {
-        String grinningFace = "😀";        // 😀, stored as a surrogate pair
+        String grinningFace = "\uD83D\uDE00";   // 😀, stored as a surrogate pair
         String result = remove("a" + grinningFace + "b", '\uD83D');
         assertEquals("a\uDE00b", result);           // the low surrogate is left on its own
     }
