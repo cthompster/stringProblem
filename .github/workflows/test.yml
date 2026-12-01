@@ -22,5 +22,13 @@ jobs:
           java-version: '17'
           cache: maven
 
+      # The Maven cache above covers ~/.m2/repository only; this keeps the Maven
+      # the wrapper downloads, until the wrapper's settings change.
+      - name: Cache the Maven used by the wrapper
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
       - name: Run tests
         run: ./mvnw -B test

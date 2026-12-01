@@ -1,0 +1,4 @@
+# Keep the Maven Wrapper scripts runnable on every machine, whatever core.autocrlf says:
+# the shell script needs Unix line endings, the Windows script Windows line endings.
+/mvnw   text eol=lf
+*.cmd   text eol=crlf
