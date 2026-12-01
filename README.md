@@ -27,8 +27,8 @@ Both methods are case-sensitive, return a new string, and throw `NullPointerExce
 They work on single `char`s, so they can't remove an emoji or another character that Java stores as two `char`s.
 
 **Positive cases:** every instance is removed, including the first or last character, consecutive repeats,
-a string made only of that character, spaces, regex characters such as `.` and `$`, and non-ASCII
-characters.<br>
+a string made only of that character, spaces, tabs and newlines (removing `\n` from `\r\n` line ends
+leaves the `\r`), regex characters such as `.` and `$`, and non-ASCII characters.<br>
 **Negative cases:** the character isn't present, a different case (`'h'` vs `"Hello"`), an empty or
 whitespace-only string (all returned unchanged), and a `null` string (rejected).
 
@@ -40,5 +40,5 @@ Requires JDK 17+ and Maven. From the project folder:
 mvn test
 ```
 
-Expected: `Tests run: 34, Failures: 0, Errors: 0, Skipped: 0` (17 per solution).
+Expected: `Tests run: 40, Failures: 0, Errors: 0, Skipped: 0` (20 per solution).
 

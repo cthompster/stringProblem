@@ -32,6 +32,9 @@ abstract class RemoveCharacterTestCases {
                 Arguments.of("aaaa", 'a', ""),                        // only that character
                 Arguments.of("x", 'x', ""),                           // single character
                 Arguments.of("my secret message", ' ', "mysecretmessage"), // spaces
+                Arguments.of("a\tb\tc", '\t', "abc"),                 // tabs
+                Arguments.of("line1\nline2\n", '\n', "line1line2"),   // newlines
+                Arguments.of("a\r\nb\r\n", '\n', "a\rb\r"),           // Windows line ends: only \n goes
                 Arguments.of("a.b.c", '.', "abc"),                    // regex metacharacter
                 Arguments.of("price: $5 $10", '$', "price: 5 10"),
                 Arguments.of("café", 'é', "caf"));                    // non-ASCII
