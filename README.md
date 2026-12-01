@@ -32,8 +32,9 @@ A Java 17 Maven project tested with JUnit 5.
 | `src/test/java/stringproblem/RemoveCodePointTestCases.java` | The shared cases for the two code point methods |
 | `src/test/java/stringproblem/RemoveCodePointByIterationTest.java`, `RemoveCodePointWithReplaceTest.java` | Run every code point case against each code point method |
 | `src/test/java/stringproblem/TestNames.java` | Readable test names for tabs, line breaks, backslashes, surrogate halves and code points |
+| `src/test/java/stringproblem/TestResultPrinter.java` | Lists every test by name with its result after `./mvnw test` (registered in `src/test/resources/META-INF/services`) |
 | `src/test/java/stringproblem/benchmark/RemoveCharacterBenchmark.java` | JMH benchmark comparing all five methods |
-| `.github/workflows/test.yml` | Runs the tests on GitHub |
+| `.github/workflows/test.yml`, `.github/scripts/test_summary.py` | Run the tests on GitHub and show the results on each run's summary page |
 | `.github/dependabot.yml` | Opens pull requests for new versions of JUnit, JMH, the Maven plugins and the GitHub actions |
 | `mvnw`, `mvnw.cmd`, `.mvn/wrapper/` | Maven Wrapper: downloads and runs Maven 3.10.0, checked against its SHA-256 |
 
@@ -73,8 +74,24 @@ On Windows, use `mvnw.cmd test`. If you have Maven installed, `mvn test` works t
 
 Expected: every test passes (`Failures: 0, Errors: 0`).
 
-The tests also run on GitHub for every pull request and every push to `master`
-(`.github/workflows/test.yml`).
+### Seeing the results
+
+- **Terminal:** after the tests, `./mvnw test` lists every test by name, grouped by test class, with
+  ✅, ❌ (with the first line of the failure message) or ⏭ for skipped, just before Maven's summary:
+
+  ```
+  Solution 1: removeByIteration
+    ✅ removes every instance of the character › remove("banana", 'a') = "bnn"
+  ```
+
+- **IntelliJ:** run the tests from the IDE for a clickable tree with the same names; a failure shows the
+  expected and actual values side by side.
+- **Report files:** `target/surefire-reports/TEST-*.xml` holds every test with its display name, time and
+  any failure, in JUnit's standard XML format.
+- **GitHub:** the tests run for every pull request and every push to `master`
+  (`.github/workflows/test.yml`). Each run's summary page (in the **Actions** tab, or **Details** next to
+  a pull request's check) shows a table per test class and every test by name, made from the XML reports
+  by `.github/scripts/test_summary.py`.
 
 ### Running the demo
 

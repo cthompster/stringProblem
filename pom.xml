@@ -35,6 +35,12 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- JUnit's launcher API, for the TestResultPrinter listener -->
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- JMH (OpenJDK's benchmark harness) for RemoveCharacterBenchmark; test code only -->
         <dependency>
             <groupId>org.openjdk.jmh</groupId>
@@ -80,6 +86,31 @@
                         <exclude>**/jmh_generated/**</exclude>
                         <exclude>**/*$*</exclude>
                     </excludes>
+                    <!-- Lists every test by its display name in the terminal, with a result
+                         mark (src/test/java/stringproblem/TestResultPrinter.java) -->
+                    <systemPropertyVariables>
+                        <stringproblem.printTestResults>true</stringproblem.printTestResults>
+                    </systemPropertyVariables>
+                    <!-- Use the tests' display names (such as remove("café", 'é') = "caf") in
+                         the "Running" lines and the XML reports, instead of method names with
+                         [1], [2] ... -->
+                    <statelessTestsetReporter
+                            implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+                        <usePhrasedFileName>false</usePhrasedFileName>
+                        <usePhrasedTestSuiteClassName>true</usePhrasedTestSuiteClassName>
+                        <usePhrasedTestCaseClassName>true</usePhrasedTestCaseClassName>
+                        <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+                    </statelessTestsetReporter>
+                    <consoleOutputReporter
+                            implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5ConsoleOutputReporter">
+                        <usePhrasedFileName>false</usePhrasedFileName>
+                    </consoleOutputReporter>
+                    <statelessTestsetInfoReporter
+                            implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5StatelessTestsetInfoReporter">
+                        <usePhrasedFileName>false</usePhrasedFileName>
+                        <usePhrasedClassNameInRunning>true</usePhrasedClassNameInRunning>
+                        <usePhrasedClassNameInTestCaseSummary>true</usePhrasedClassNameInTestCaseSummary>
+                    </statelessTestsetInfoReporter>
                 </configuration>
             </plugin>
             <!-- Runs the benchmark: ./mvnw -q test-compile exec:exec -->
