@@ -5,7 +5,9 @@ import java.util.Objects;
 /**
  * Removes every instance of a character from a string, solved two ways.
  *
- * <p>Both methods are case-sensitive and return a new string; the input is never changed.
+ * <p>Both methods are case-sensitive and never change the input string (Java strings can't be
+ * changed). When there is nothing to remove, {@link #removeWithReplace} may return the same
+ * {@code String} object it was given, while {@link #removeByIteration} always builds a new one.
  * A {@code null} input is rejected with a {@link NullPointerException}.
  *
  * <p>Both work on single {@code char}s, so they can't remove a character outside the Basic
@@ -13,6 +15,9 @@ import java.util.Objects;
  * pair). Passing one half of such a pair removes only that half and leaves the other behind.
  */
 public final class RemoveCharacter {
+
+    /** The message of the {@link NullPointerException} thrown for a {@code null} input. */
+    static final String NULL_INPUT_MESSAGE = "input must not be null";
 
     private RemoveCharacter() {
     }
@@ -27,7 +32,7 @@ public final class RemoveCharacter {
      * @throws NullPointerException if {@code input} is {@code null}
      */
     public static String removeByIteration(String input, char toRemove) {
-        Objects.requireNonNull(input, "input must not be null");
+        Objects.requireNonNull(input, NULL_INPUT_MESSAGE);
         StringBuilder result = new StringBuilder(input.length());
         for (int i = 0; i < input.length(); i++) {
             char current = input.charAt(i);
@@ -48,7 +53,8 @@ public final class RemoveCharacter {
      * @throws NullPointerException if {@code input} is {@code null}
      */
     public static String removeWithReplace(String input, char toRemove) {
-        return Objects.requireNonNull(input, "input must not be null").replace(String.valueOf(toRemove), "");
+        return Objects.requireNonNull(input, NULL_INPUT_MESSAGE)
+                .replace(String.valueOf(toRemove), "");
     }
 
     /** Small demo that prints both solutions for one message. */
