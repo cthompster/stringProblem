@@ -16,26 +16,49 @@ Include both positive and negative cases for validations.
 
 A Java 17 Maven project tested with JUnit 5.
 
+| Method | How it works |
+|---|---|
+| `removeByIteration(String, char)` | Solution 1: a loop over the `char`s, keeping the others in a `StringBuilder` |
+| `removeWithReplace(String, char)` | Solution 2: `String.replace(CharSequence, CharSequence)` in one line |
+| `removeWithStream(String, char)` | Solution 3: `chars().filter(...)` collected into a new string |
+| `removeCodePointByIteration(String, int)` | Like solution 1, but one whole Unicode character (code point) at a time, so it can remove an emoji |
+| `removeCodePointWithReplace(String, int)` | Like solution 2, for a whole Unicode character |
+
 | File | What it holds |
 |---|---|
-| `src/main/java/stringproblem/RemoveCharacter.java` | `removeByIteration` (solution 1: a loop with a `StringBuilder`), `removeWithReplace` (solution 2: `String.replace(CharSequence, CharSequence)` in one line) and a small `main` demo |
-| `src/test/java/stringproblem/RemoveCharacterTestCases.java` | The shared positive and negative cases, as parameterized tests |
-| `src/test/java/stringproblem/RemoveByIterationTest.java` | Runs every case against solution 1 |
-| `src/test/java/stringproblem/RemoveWithReplaceTest.java` | Runs every case against solution 2 |
+| `src/main/java/stringproblem/RemoveCharacter.java` | All five methods and a small `main` demo |
+| `src/test/java/stringproblem/RemoveCharacterTestCases.java` | The shared cases for the three `char` solutions, as parameterized tests |
+| `src/test/java/stringproblem/RemoveByIterationTest.java`, `RemoveWithReplaceTest.java`, `RemoveWithStreamTest.java` | Run every `char` case against solutions 1, 2 and 3 |
+| `src/test/java/stringproblem/RemoveCodePointTestCases.java` | The shared cases for the two code point methods |
+| `src/test/java/stringproblem/RemoveCodePointByIterationTest.java`, `RemoveCodePointWithReplaceTest.java` | Run every code point case against each code point method |
+| `src/test/java/stringproblem/TestNames.java` | Readable test names for tabs, line breaks, backslashes, surrogate halves and code points |
+| `src/test/java/stringproblem/benchmark/RemoveCharacterBenchmark.java` | JMH benchmark comparing all five methods |
 | `.github/workflows/test.yml` | Runs the tests on GitHub |
-| `.github/dependabot.yml` | Opens pull requests for new versions of JUnit, the Maven plugins and the GitHub actions |
+| `.github/dependabot.yml` | Opens pull requests for new versions of JUnit, JMH, the Maven plugins and the GitHub actions |
 | `mvnw`, `mvnw.cmd`, `.mvn/wrapper/` | Maven Wrapper: downloads and runs Maven 3.10.0, checked against its SHA-256 |
 
-Both methods are case-sensitive, never change the input string, and throw `NullPointerException` for a
-`null` string. When there is nothing to remove, `removeWithReplace` may return the same `String` object it
-was given. They work on single `char`s, so they can't remove an emoji or another character that Java
-stores as two `char`s; a test checks that removing one half leaves the other half behind.
+All methods are case-sensitive, never change the input string, and throw `NullPointerException` for a
+`null` string. When there is nothing to remove, the `replace` versions may return the same `String` object
+they were given.
 
-**Positive cases:** every instance is removed, including the first or last character, consecutive repeats,
-a string made only of that character, spaces, tabs and newlines (removing `\n` from `\r\n` line ends
-leaves the `\r`), regex characters such as `.` and `$`, backslashes, and non-ASCII characters.<br>
-**Negative cases:** the character isn't present, a different case (`'h'` vs `"Hello"`), an empty or
-whitespace-only string (all returned unchanged), and a `null` string (rejected).
+The three `char` solutions can't remove an emoji or another character that Java stores as two `char`s
+(a surrogate pair); a test checks that removing one half leaves the other half behind. The code point
+methods take the whole character as an `int`, such as `0x1F600` for 😀, and remove it completely. They
+reject a surrogate half or a value outside the Unicode range with `IllegalArgumentException`.
+
+**`char` solutions, positive cases:** every instance is removed, including the first or last character,
+consecutive repeats, a string made only of that character, spaces, tabs and newlines (removing `\n` from
+`\r\n` line ends leaves the `\r`), regex characters such as `.` and `$`, backslashes, and non-ASCII
+characters.<br>
+**`char` solutions, negative cases:** the character isn't present, a different case (`'h'` vs `"Hello"`),
+an empty or whitespace-only string (all returned unchanged), and a `null` string (rejected).
+
+**Code point methods, positive cases:** emoji and other characters outside the Basic Multilingual Plane
+are removed whole; removing 😀 keeps 😁, which shares its first half; plain and non-ASCII characters
+are removed as before; emoji next to a removed character stay whole.<br>
+**Code point methods, negative cases:** a different emoji, a character that isn't present, a different case,
+an empty string, and half of 😀 on its own (all returned unchanged); surrogate halves and values outside
+the Unicode range (rejected); and a `null` string (rejected).
 
 ### Running the tests
 
@@ -48,17 +71,49 @@ From the project folder:
 
 On Windows, use `mvnw.cmd test`. If you have Maven installed, `mvn test` works too.
 
-Expected: every test passes (`Failures: 0, Errors: 0`), the same number for each solution.
+Expected: every test passes (`Failures: 0, Errors: 0`).
 
 The tests also run on GitHub for every pull request and every push to `master`
 (`.github/workflows/test.yml`).
 
 ### Running the demo
 
-`main` in `RemoveCharacter` prints both solutions for one message. Run it from IntelliJ, or:
+`main` in `RemoveCharacter` prints the three `char` solutions for one message and the two code
+point methods for a message with an emoji. Run it from IntelliJ, or:
 
 ```
 ./mvnw -q compile
 java -cp target/classes stringproblem.RemoveCharacter
 ```
 
+### Running the benchmark
+
+`RemoveCharacterBenchmark` uses [JMH](https://github.com/openjdk/jmh), OpenJDK's benchmark harness, to time
+all five methods on English-like text of 1,000 and 100,000 characters. It removes either `e` (about one
+character in ten) or `z` (which never appears). It isn't part of `./mvnw test`; run it on its own, which
+takes about three minutes:
+
+```
+./mvnw -q test-compile exec:exec
+```
+
+One run on an Apple M5 Pro Mac with JDK 17 (average microseconds per call; lower is faster):
+
+| Method | 1,000 chars, remove `e` | 1,000 chars, remove `z` | 100,000 chars, remove `e` | 100,000 chars, remove `z` |
+|---|---|---|---|---|
+| `removeByIteration` | 0.88 | 0.91 | 87 | 94 |
+| `removeWithReplace` | 0.81 | 0.04 | 83 | 3.2 |
+| `removeWithStream` | 2.7 | 2.7 | 237 | 233 |
+| `removeCodePointByIteration` | 0.82 | 0.99 | 104 ± 70 | 115 ± 129 |
+| `removeCodePointWithReplace` | 0.79 | 0.04 | 86 | 3.1 |
+
+- **When there is something to remove**, the loop and `replace` take about the same time; the stream is
+  about three times slower, from the stream's own overhead: a filter call and a collector call for
+  every character.
+- **When there is nothing to remove**, the `replace` versions are 25 to 30 times faster: `String.replace`
+  finds no match and returns the original string without copying it.
+- The code point versions cost about the same as their `char` versions. The two results marked ± varied a
+  lot between measurements in this run; the others were steady.
+
+Timings depend on the machine and JDK, so compare the methods with each other rather than with these
+numbers.

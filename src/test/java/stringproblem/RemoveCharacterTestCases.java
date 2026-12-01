@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Named;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -87,40 +86,17 @@ abstract class RemoveCharacterTestCases {
     // ---------- Helpers: readable test names ----------
 
     /**
-     * One case for {@link #removesEveryInstance}. Any argument holding a backslash, tab or line
-     * break is wrapped in a {@link Named}, so the test name shows {@code \\}, {@code \t},
-     * {@code \n} and {@code \r} instead of the raw characters; the test method still receives
-     * the real values.
+     * One case for {@link #removesEveryInstance}, with readable names from {@link TestNames}:
+     * tabs, line breaks and backslashes show as {@code \t}, {@code \n}, {@code \r} and
+     * {@code \\}; the test method still receives the real values.
      */
     private static Arguments testCase(String input, char toRemove, String expected) {
-        return Arguments.of(printable(input), printable(toRemove), printable(expected));
+        return Arguments.of(TestNames.printable(input), TestNames.printable(toRemove),
+                TestNames.printable(expected));
     }
 
     /** One case for {@link #leavesStringUnchanged}, named the same way. */
     private static Arguments testCase(String input, char toRemove) {
-        return Arguments.of(printable(input), printable(toRemove));
-    }
-
-    /**
-     * Returns {@code value} itself, or a {@link Named} with its escaped form when it holds a
-     * backslash, tab or line break. Other values stay plain because {@link Named} rejects blank
-     * names such as {@code ""} or {@code "   "}.
-     */
-    private static Object printable(String value) {
-        String escaped = escape(value);
-        return escaped.equals(value) ? value : Named.of(escaped, value);
-    }
-
-    private static Object printable(char value) {
-        String escaped = escape(String.valueOf(value));
-        return escaped.equals(String.valueOf(value)) ? value : Named.of(escaped, value);
-    }
-
-    /** Escapes the backslash first, so a literal {@code \t} in the text can't look like a tab. */
-    private static String escape(String value) {
-        return value.replace("\\", "\\\\")
-                .replace("\t", "\\t")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r");
+        return Arguments.of(TestNames.printable(input), TestNames.printable(toRemove));
     }
 }
