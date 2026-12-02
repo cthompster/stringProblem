@@ -86,10 +86,13 @@
                         <exclude>**/jmh_generated/**</exclude>
                         <exclude>**/*$*</exclude>
                     </excludes>
-                    <!-- Lists every test by its display name in the terminal, with a result
-                         mark (src/test/java/stringproblem/TestResultPrinter.java) -->
+                    <!-- printTestResults lists every test by its display name in the terminal,
+                         with a result mark (src/test/java/stringproblem/TestResultPrinter.java).
+                         historyDir is where each run's totals are saved and charted
+                         (src/test/java/stringproblem/history/) -->
                     <systemPropertyVariables>
                         <stringproblem.printTestResults>true</stringproblem.printTestResults>
+                        <stringproblem.historyDir>${project.basedir}/test-history</stringproblem.historyDir>
                     </systemPropertyVariables>
                     <!-- Use the tests' display names (such as remove("café", 'é') = "caf") in
                          the "Running" lines and the XML reports, instead of method names with
@@ -113,7 +116,8 @@
                     </statelessTestsetInfoReporter>
                 </configuration>
             </plugin>
-            <!-- Runs the benchmark: ./mvnw -q test-compile exec:exec -->
+            <!-- Runs the benchmark and saves its results to test-history/:
+                 ./mvnw -q test-compile exec:exec -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
@@ -122,10 +126,10 @@
                     <executable>${java.home}/bin/java</executable>
                     <classpathScope>test</classpathScope>
                     <arguments>
+                        <argument>-Dstringproblem.historyDir=${project.basedir}/test-history</argument>
                         <argument>-classpath</argument>
                         <classpath/>
-                        <argument>org.openjdk.jmh.Main</argument>
-                        <argument>RemoveCharacterBenchmark</argument>
+                        <argument>stringproblem.benchmark.BenchmarkHistory</argument>
                     </arguments>
                 </configuration>
             </plugin>
