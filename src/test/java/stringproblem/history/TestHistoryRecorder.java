@@ -49,13 +49,14 @@ public class TestHistoryRecorder implements TestExecutionListener {
 
     /**
      * A skipped class or method stands for all the tests in it. A parameterized method's cases
-     * aren't known until it runs, so a skipped one counts as one test, and so does a skipped class
-     * that holds only parameterized tests. Surefire's own count has the same limit.
+     * aren't known until it runs, so it counts as one test, as surefire counts it.
      */
     @Override
     public void executionSkipped(TestIdentifier identifier, String reason) {
         long inside = testPlan == null ? 0
-                : testPlan.getDescendants(identifier).stream().filter(TestIdentifier::isTest).count();
+                : testPlan.getDescendants(identifier).stream()
+                        .filter(d -> d.isTest() || testPlan.getChildren(d).isEmpty())
+                        .count();
         skipped += (int) Math.max(1, inside);
     }
 
