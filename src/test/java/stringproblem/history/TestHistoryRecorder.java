@@ -11,14 +11,18 @@ import org.junit.platform.launcher.TestExecutionListener;
 import org.junit.platform.launcher.TestIdentifier;
 import org.junit.platform.launcher.TestPlan;
 
+import stringproblem.TestResultPrinter;
+
 /**
  * Adds a row to {@code test-history/test-runs.csv} after every {@code ./mvnw test}: when it ran,
  * the commit, how many tests passed, failed and were skipped, and how long they took. The page
  * {@code test-history/index.html} charts the rows.
  *
- * <p>JUnit loads this listener through {@code META-INF/services}. It saves nothing unless
- * {@link History#directory()} names a folder, so runs from IntelliJ aren't recorded. Saving can't
- * fail the build: a problem is only printed.
+ * <p>JUnit loads this listener through {@code META-INF/services}. It saves only when Maven's
+ * surefire runs the tests and {@link History#directory()} names a folder. IntelliJ passes the
+ * pom's properties to its own test runs by default, and a run of one test from there would
+ * otherwise be saved as a run of all of them. Saving can't fail the build: a problem is only
+ * printed.
  */
 public class TestHistoryRecorder implements TestExecutionListener {
 
@@ -26,7 +30,8 @@ public class TestHistoryRecorder implements TestExecutionListener {
     static final String HEADER =
             "time,commit,uncommitted_changes,scope,tests,passed,failed,skipped,seconds";
 
-    private final Optional<Path> directory = History.directory();
+    private final Optional<Path> directory = TestResultPrinter.runBySurefire()
+            ? History.directory() : Optional.empty();
     private TestPlan testPlan;
     private long startNanos;
     private int passed;
@@ -44,7 +49,8 @@ public class TestHistoryRecorder implements TestExecutionListener {
 
     /**
      * A skipped class or method stands for all the tests in it. A parameterized method's cases
-     * aren't known until it runs, so a skipped one counts as one test.
+     * aren't known until it runs, so a skipped one counts as one test, and so does a skipped class
+     * that holds only parameterized tests. Surefire's own count has the same limit.
      */
     @Override
     public void executionSkipped(TestIdentifier identifier, String reason) {

@@ -22,7 +22,8 @@ import java.util.Optional;
  * time.
  *
  * <p>Nothing is saved unless the {@value #DIRECTORY_PROPERTY} system property names the folder,
- * which the pom does for {@code ./mvnw test} and the benchmark, or when running on a CI server.
+ * as the pom does for {@code ./mvnw test} and the benchmark. Nothing is saved on a CI server
+ * either (the {@code CI} environment variable is {@code true}), such as GitHub Actions.
  */
 public final class History {
 
@@ -81,6 +82,9 @@ public final class History {
      * The commit the code was at, for the {@code commit} and {@code uncommitted_changes} columns:
      * such as {@code 8d970a0,no}, or {@code ,} when git can't tell (git missing, or not a
      * repository).
+     *
+     * <p>Git is asked about the folder that holds the history folder, which is the project for
+     * {@code test-history/}. A history folder elsewhere would record that other folder's commit.
      */
     public static String commitColumns(Path directory) {
         Path project = directory.toAbsolutePath().getParent();

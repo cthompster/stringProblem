@@ -1,2 +1,4 @@
+# JUnit calls the listeners' "finished" methods in the reverse of this order. The recorder is
+# listed first so that its "Saved to the test history" line prints after TestResultPrinter's list.
 stringproblem.history.TestHistoryRecorder
 stringproblem.TestResultPrinter
