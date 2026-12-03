@@ -7,3 +7,6 @@ target/
 
 # macOS
 .DS_Store
+
+# Saved test and benchmark results (./mvnw test, the benchmark); see README
+test-history/

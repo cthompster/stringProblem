@@ -34,6 +34,8 @@ A Java 17 Maven project tested with JUnit 5.
 | `src/test/java/stringproblem/TestNames.java` | Readable test names for tabs, line breaks, backslashes, surrogate halves and code points |
 | `src/test/java/stringproblem/TestResultPrinter.java` | Lists every test by name with its result after `./mvnw test` (registered in `src/test/resources/META-INF/services`) |
 | `src/test/java/stringproblem/benchmark/RemoveCharacterBenchmark.java` | JMH benchmark comparing all five methods |
+| `src/test/java/stringproblem/benchmark/BenchmarkHistory.java` | Runs the benchmark and saves its results to the history |
+| `src/test/java/stringproblem/history/`, `src/test/resources/stringproblem/history/index.html` | Save every test run's totals to `test-history/` and chart the test and benchmark history on a web page |
 | `.github/workflows/test.yml`, `.github/scripts/test_summary.py` | Run the tests on GitHub and show the results on each run's summary page |
 | `.github/dependabot.yml` | Opens pull requests for new versions of JUnit, JMH, the Maven plugins and the GitHub actions |
 | `mvnw`, `mvnw.cmd`, `.mvn/wrapper/` | Maven Wrapper: downloads and runs Maven 3.10.0, checked against its SHA-256 |
@@ -92,6 +94,31 @@ Expected: every test passes (`Failures: 0, Errors: 0`).
   (`.github/workflows/test.yml`). Each run's summary page (in the **Actions** tab, or **Details** next to
   a pull request's check) shows a table per test class and every test by name, made from the XML reports
   by `.github/scripts/test_summary.py`.
+- **History page:** every run on your computer is saved, so you can see the results over time (below).
+
+### The history page
+
+Every `./mvnw test` adds one row to `test-history/test-runs.csv`: when it ran, the commit (and whether
+there were uncommitted changes), how many tests passed, failed and were skipped, and how long they took.
+The benchmark adds its results to `test-history/benchmark-runs.csv`. After each run Maven prints the
+page's address:
+
+```
+📈 Saved to the test history: file:///.../stringProblem/test-history/index.html
+```
+
+Open `test-history/index.html` in a browser (reload it after a run). It shows:
+
+- **Tests:** the latest result, tests per run (passed, failed, skipped; ❌ and the count above any run with
+  a failure), how long each run took, and every run as a table.
+- **Benchmark:** each method's time per run for the text length and character you choose, so you can see
+  whether a change made a method faster or slower; the numbers are in a table too.
+
+Hover over a chart, or select it and use the arrow keys, to read each run. A run of only some tests
+(`-Dtest=...`) is saved too and marked with `*`.
+
+The folder is ignored by git and kept by `./mvnw clean`, so the history is your own; delete the folder to
+start again. Runs from IntelliJ and on GitHub aren't saved (GitHub shows its own results, above).
 
 ### Running the demo
 
@@ -113,6 +140,8 @@ takes about three minutes:
 ```
 ./mvnw -q test-compile exec:exec
 ```
+
+Each run's results are added to the [history page](#the-history-page).
 
 One run on an Apple M5 Pro Mac with JDK 17 (average microseconds per call; lower is faster):
 

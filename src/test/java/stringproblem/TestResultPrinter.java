@@ -21,14 +21,15 @@ import org.junit.platform.launcher.TestPlan;
  *
  * <p>Surefire's own listing can only show method names with [1], [2] ... for parameterized
  * tests. JUnit loads this listener through {@code META-INF/services}, but it prints only when
- * the {@value #ENABLED_PROPERTY} system property is {@code true}, which the pom sets for
- * {@code ./mvnw test}. IntelliJ shows these names itself, so it doesn't print there.
+ * the {@value #ENABLED_PROPERTY} system property is {@code true}, which the pom sets, and Maven's
+ * surefire is running the tests. IntelliJ shows these names itself, and by default it passes the
+ * pom's properties to its own test runs too, so the property alone isn't enough.
  */
 public class TestResultPrinter implements TestExecutionListener {
 
     static final String ENABLED_PROPERTY = "stringproblem.printTestResults";
 
-    private final boolean enabled = Boolean.getBoolean(ENABLED_PROPERTY);
+    private final boolean enabled = Boolean.getBoolean(ENABLED_PROPERTY) && runBySurefire();
     /** Results of the test class running now. */
     private final List<String> lines = new ArrayList<>();
     /** Finished test classes: their names and results, printed when all tests have run. */
@@ -106,6 +107,11 @@ public class TestResultPrinter implements TestExecutionListener {
             case ABORTED -> "  ⏭ " + what + " (aborted)";
             case FAILED -> "  ❌ " + what + failure(result);
         };
+    }
+
+    /** Surefire sets this property in the JVM that runs the tests; IntelliJ doesn't. */
+    public static boolean runBySurefire() {
+        return System.getProperty("surefire.test.class.path") != null;
     }
 
     private static boolean isTestClass(TestIdentifier identifier) {
